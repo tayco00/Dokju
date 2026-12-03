@@ -21,7 +21,18 @@ function Install-Dokju {
 }
 
 function Uninstall-Dokju([string]$options = '') {
-    $remove = Start-Process -FilePath (Join-Path $install 'unins000.exe') -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART ' + $options) -WindowStyle Hidden -PassThru
+    $registeredCommand = (Get-ItemProperty -LiteralPath $registration -Name UninstallString).UninstallString
+    $parsedCommand = [regex]::Match($registeredCommand, '^\s*(?:"(?<exe>[^"]+)"|(?<exe>[^"]+?))\s*$')
+    if (!$parsedCommand.Success) { throw 'Der registrierte Deinstallationsbefehl konnte nicht gelesen werden.' }
+    $uninstaller = $parsedCommand.Groups['exe'].Value
+    if ((Split-Path -Parent $uninstaller) -ne $install -or
+        (Split-Path -Leaf $uninstaller) -notmatch '^unins[0-9]+\.exe$' -or
+        !(Test-Path -LiteralPath $uninstaller -PathType Leaf)) {
+        if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log -Tail 35 }
+        throw "Unerwartete oder fehlende Deinstallationsdatei im Installationstest: $uninstaller"
+    }
+    Write-Output "Registrierter Deinstaller: $uninstaller $options"
+    $remove = Start-Process -FilePath $uninstaller -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART ' + $options) -WindowStyle Hidden -PassThru
     if (!$remove.WaitForExit(45000)) { Stop-Process -Id $remove.Id; throw 'Die Deinstallation hat zu lange gedauert.' }
     if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath $shortcut) -or
         (Test-Path -LiteralPath (Join-Path $install 'Dokju.exe')) -or (Test-Path -LiteralPath $updateCache)) {
