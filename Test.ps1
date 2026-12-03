@@ -25,7 +25,7 @@ try {
         'System.Xaml.dll', 'WPF\WindowsBase.dll', 'WPF\PresentationCore.dll', 'WPF\PresentationFramework.dll') |
         ForEach-Object { '/reference:' + (Join-Path $framework $_) }
     $suite = Join-Path $scratch 'UpdateTests.exe'
-    $sources = @('shared\Installation.cs', 'launcher\Program.cs', 'desktop\GitHubUpdates.cs', 'tests\UpdateTests.cs') |
+    $sources = @('shared\Installation.cs', 'launcher\Program.cs', 'desktop\GitHubUpdates.cs', 'desktop\TargetFramework.cs', 'tests\UpdateTests.cs') |
         ForEach-Object { Join-Path $project $_ }
     & (Join-Path $framework 'csc.exe') /nologo /target:exe /platform:x64 /codepage:65001 /main:Dokju.UpdateTests "/out:$suite" @references @sources
     if ($LASTEXITCODE -ne 0) { throw 'Die Updatetests konnten nicht kompiliert werden.' }

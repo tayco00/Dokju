@@ -257,7 +257,13 @@ namespace Dokju
             var offer = new UpdateOffer { Commit = build.commit, Repository = build.repository, Tag = build.tag, Sequence = build.sequence, Hash = Hash(zip) };
             var output = Directory.CreateDirectory(Path.Combine(root, "package")).FullName;
             GitHubUpdates.Extract(zip, output, offer, CancellationToken.None);
-            Require(File.Exists(Path.Combine(output, Installation.Desktop)), "Use the actual release archive as an update.");
+            var desktop = Path.Combine(output, Installation.Desktop);
+            Require(File.Exists(desktop), "Use the actual release archive as an update.");
+            var assembly = System.Reflection.Assembly.Load(File.ReadAllBytes(desktop));
+            var target = (System.Runtime.Versioning.TargetFrameworkAttribute)Attribute.GetCustomAttribute(
+                assembly, typeof(System.Runtime.Versioning.TargetFrameworkAttribute));
+            Require(target != null && target.FrameworkName == ".NETFramework,Version=v4.8",
+                "The released desktop must target .NET Framework 4.8 for system-default TLS.");
         }
 
         private static string WriteVersion(string directory, BuildIdentity build, bool fails)
