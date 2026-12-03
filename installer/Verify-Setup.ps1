@@ -32,8 +32,8 @@ function Uninstall-Dokju([string]$options = '') {
         throw "Unerwartete oder fehlende Deinstallationsdatei im Installationstest: $uninstaller"
     }
     Write-Output "Registrierter Deinstaller: $uninstaller $options"
-    $remove = Start-Process -FilePath $uninstaller -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART ' + $options) -WindowStyle Hidden -PassThru
-    if (!$remove.WaitForExit(45000)) { Stop-Process -Id $remove.Id; throw 'Die Deinstallation hat zu lange gedauert.' }
+    # Inno's temporary child runs usPostUninstall after the registered executable exits.
+    $remove = Start-Process -FilePath $uninstaller -ArgumentList ('/VERYSILENT /SUPPRESSMSGBOXES /NORESTART ' + $options) -WindowStyle Hidden -PassThru -Wait
     if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath $shortcut) -or
         (Test-Path -LiteralPath (Join-Path $install 'Dokju.exe')) -or (Test-Path -LiteralPath $updateCache)) {
         throw 'Die Deinstallation wurde nicht sauber abgeschlossen.'

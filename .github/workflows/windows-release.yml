@@ -31,6 +31,7 @@ jobs:
         shell: pwsh
         run: ./Test.ps1 -Package
       - name: Windows-Installer erstellen und prüfen
+        timeout-minutes: 10
         shell: pwsh
         run: |
           $compiler = Get-Command ISCC.exe -ErrorAction SilentlyContinue
